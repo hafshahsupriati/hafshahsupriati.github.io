@@ -93,38 +93,51 @@ function wall(x1,z1,x2,z2,m,thk){var cx=(x1+x2)/2,cz=(z1+z2)/2,w=Math.abs(x2-x1)
 wall(-20,-6,-2,-6,wm,.4);wall(2,-6,20,-6,wm,.4);            // dinding depan, pintu x -2..2
 wall(-20,-18,20,-18,wm,.4);wall(-20,-18,-20,-6,wm,.4);wall(20,-18,20,-6,wm,.4);
 wall(-6,-18,-6,-13.5,im,.3);wall(-6,-10.5,-6,-6,im,.3);      // sekat kiri, pintu z -13.5..-10.5
-wall(6,-18,6,-13.5,im,.3);wall(6,-10.5,6,-6,im,.3);
+wall(6,-18,6,-17,im,.3);wall(6,-14,6,-10,im,.3);wall(6,-7,6,-6,im,.3);wall(6,-12,20,-12,im,.3);
 box(4,WH-3.2,.4,wm,0,3.2+(WH-3.2)/2,-6,false);               // ambang pintu depan
-box(.3,WH-3.2,3,im,-6,3.2+(WH-3.2)/2,-12,false);box(.3,WH-3.2,3,im,6,3.2+(WH-3.2)/2,-12,false);
+box(.3,WH-3.2,3,im,-6,3.2+(WH-3.2)/2,-12,false);box(.3,WH-3.2,3,im,6,3.2+(WH-3.2)/2,-15.5,false);box(.3,WH-3.2,3,im,6,3.2+(WH-3.2)/2,-8.5,false);
 box(41.2,.8,13.2,mat(0xc0573f),0,WH+.4,-12);box(20,.6,6,mat(0xb04a3a),0,WH+1.1,-12);box(40.6,.4,2,mat(0xe8e1d3),0,.2,-4.6,false);
 var floor=box(39.6,.05,11.6,mat(0xe9e2d0),0,.04,-12,false);floor.castShadow=false;
 var ceil=new THREE.Mesh(new THREE.PlaneGeometry(39.6,11.6),new THREE.MeshLambertMaterial({color:0xf8f6f0,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,WH-.01,-12);scene.add(ceil);
 [-16,-11,-7,7,11,16].forEach(function(x){[-6,-18].forEach(function(z){box(2.2,1.6,.6,gl,x*1.0,3.1,z,false);});});
-[-19.8,19.8].forEach(function(x){[-9,-15].forEach(function(z){box(.6,1.6,2.2,gl,x,3.1,z,false);});});
+
 [[0,4.5,-12],[-13,4.5,-12],[13,4.5,-12]].forEach(function(p){var l=new THREE.PointLight(0xfff0d8,1.0,22);l.position.set(p[0],p[1],p[2]);scene.add(l);});
 plane(5.2,.9,label('GEDUNG UTAMA',512,88,'#0b3a63','#ffffff',54),0,4.35,-5.77);
-plane(3.4,.7,label('RUANG KELAS',512,105,'#2d6a9f','#ffffff',60),-5.8,4.3,-12,Math.PI/2);
-plane(3.4,.7,label('RUANG KOMPUTER',512,105,'#b4532f','#ffffff',52),5.8,4.3,-12,-Math.PI/2);
-// aula
+plane(3.4,.7,label('RUANG GURU',512,105,'#2d6a9f','#ffffff',60),-5.8,4.3,-12,Math.PI/2);
+plane(3.4,.7,label('LAB KOMPUTER',512,105,'#b4532f','#ffffff',56),5.8,4.3,-8.5,-Math.PI/2);
+plane(3.4,.7,label('LAB IPA',512,105,'#2e8b3e','#ffffff',60),5.8,4.3,-15.5,-Math.PI/2);
+// aula (tengah): panggung, kursi, karpet
 box(3,.03,10.5,mat(0xb23a48),0,.07,-12.2,false);
-var rd=box(4,1,1,mat(0x8a5a2b),0,.5,-16.6);plane(4.4,.9,label('SELAMAT DATANG',512,90,'#f1efe8','#0b3a63',54),0,3.4,-17.78);
+box(9,.5,2.2,mat(0x8a5a2b),0,.3,-16.9);plane(6.5,1.1,label('AULA',512,87,'#f1efe8','#0b3a63',64),0,3.6,-17.78);
+box(1.4,1,.6,mat(0x6b4a2b),0,1.05,-16.4);
+function chair(x,z,c){box(.5,.06,.5,mat(c),x,.45,z);box(.5,.45,.06,mat(c),x,.72,z+.25);box(.06,.45,.06,mat(0x555555),x,.22,z,false);}
+[-4.3,-3,3,4.3].forEach(function(x){[-8.6,-9.9,-11.2,-12.5,-13.8].forEach(function(z){chair(x,z,0x2d6a9f);});});
 function plant(x,z){box(.6,.5,.6,mat(0x8a5a2b),x,.25,z);var l=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),mat(0x2f8a3f));l.position.set(x,1.1,z);l.castShadow=true;scene.add(l);}
-plant(-4.5,-8);plant(4.5,-8);plant(-4.5,-16.8);plant(4.5,-16.8);
-// ruang kelas (kiri), papan di dinding barat
-plane(6,2,label('PAPAN TULIS',512,170,'#f7f7f2','#5b6b7a',46),-19.75,2.6,-12,Math.PI/2);box(.15,.1,6.2,mat(0x6b4a2b),-19.8,1.55,-12,false);
-function desk(x,z,ry){var g=new THREE.Group();var t=new THREE.Mesh(new THREE.BoxGeometry(1.2,.07,.6),mat(0xd9b27a));t.position.y=.75;g.add(t);[-.5,.5].forEach(function(dx){[-.25,.25].forEach(function(dz){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,.75,.06),mat(0x555555));l.position.set(dx,.37,dz);g.add(l);});});
- var seat=new THREE.Mesh(new THREE.BoxGeometry(.45,.06,.45),mat(0x2d6a9f));seat.position.set(0,.46,.7);g.add(seat);var bk=new THREE.Mesh(new THREE.BoxGeometry(.45,.4,.06),mat(0x2d6a9f));bk.position.set(0,.7,.92);g.add(bk);
+plant(-5,-7);plant(5,-7);
+// ruang guru (kiri)
+plane(6,2,label('JADWAL PELAJARAN',512,170,'#f7f7f2','#5b6b7a',40),-19.75,2.6,-14.5,Math.PI/2);
+function tdesk(x,z,ry){var g=new THREE.Group();var t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.8),mat(0xd9b27a));t.position.y=.75;g.add(t);[-.7,.7].forEach(function(dx){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,.75,.7),mat(0x777777));l.position.set(dx,.37,0);g.add(l);});
+ var m=new THREE.Mesh(new THREE.BoxGeometry(.5,.35,.04),mat(0x222222));m.position.set(0,1.0,-.15);g.add(m);var bk=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.5),mat(0x2d6a9f));bk.position.set(0,.46,.7);g.add(bk);var bk2=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.06),mat(0x2d6a9f));bk2.position.set(0,.7,.92);g.add(bk2);
  g.position.set(x,0,z);g.rotation.y=ry;g.traverse(function(o){o.castShadow=true;});scene.add(g);}
-[-16,-13,-10].forEach(function(x){[-8.4,-10.8,-13.2,-15.6].forEach(function(z){desk(x,z,Math.PI/2);});});
-desk(-18.2,-12,-Math.PI/2);
-// ruang komputer (kanan)
-plane(7,2.2,label('LAYAR BESAR',512,161,'#102a43','#7fd1ff',52),19.75,2.7,-12,-Math.PI/2);
+[-17,-13.5,-10].forEach(function(x){[-8.2,-15.8].forEach(function(z){tdesk(x,z,z>-12?0:Math.PI);});});
+box(.5,2.2,5,mat(0x8a5a2b),-19.6,1.1,-9);box(.5,2.2,3,mat(0x8a5a2b),-19.6,1.1,-17);   // lemari
+box(2.6,.08,1.2,mat(0xd9b27a),-12,.75,-12);[-.5,.5].forEach(function(dx){box(.06,.75,1,mat(0x777777),-12+dx*2,.37,-12,false);});  // meja rapat
+// pc
 function pc(x,z,ry){var g=new THREE.Group();var t=new THREE.Mesh(new THREE.BoxGeometry(1.6,.07,.7),mat(0xe8e1d3));t.position.y=.75;g.add(t);[-.7,.7].forEach(function(dx){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,.75,.6),mat(0x555555));l.position.set(dx,.37,0);g.add(l);});
  var m=new THREE.Mesh(new THREE.BoxGeometry(.6,.4,.05),mat(0x222222));m.position.set(0,1.05,-.1);g.add(m);var sc2=new THREE.Mesh(new THREE.PlaneGeometry(.52,.32),new THREE.MeshBasicMaterial({color:0x6ec6ff}));sc2.position.set(0,1.05,-.074);sc2.rotation.y=Math.PI;g.add(sc2);
  var ch=new THREE.Mesh(new THREE.BoxGeometry(.45,.06,.45),mat(0xb4532f));ch.position.set(0,.46,.7);g.add(ch);var bk=new THREE.Mesh(new THREE.BoxGeometry(.45,.4,.06),mat(0xb4532f));bk.position.set(0,.7,.92);g.add(bk);
  g.position.set(x,0,z);g.rotation.y=ry;g.traverse(function(o){o.castShadow=true;});scene.add(g);}
-[8.5,11,13.5,16].forEach(function(x){pc(x,-7.2,0);pc(x,-16.8,Math.PI);});
-
+// lab komputer (kanan depan)
+plane(5,1.9,label('LAYAR BESAR',512,195,'#102a43','#7fd1ff',50),19.75,2.7,-9,-Math.PI/2);
+[8.3,10.6,12.9,15.2,17.5].forEach(function(x){pc(x,-7.2,0);pc(x,-10.2,Math.PI);});
+// lab ipa (kanan belakang)
+plane(5,2,label('TABEL PERIODIK',512,205,'#fff7e0','#5b6b7a',46),19.75,2.6,-15,-Math.PI/2);
+function labBench(x,z,w){box(w,.9,1.3,mat(0xe3e8ec),x,.45,z);box(w+.1,.06,1.4,mat(0x39424b),x,.93,z,false);
+  for(var i=0;i<3;i++){var cols=[0x6ec6ff,0xf59fb0,0x9be37f];var b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.26,10),new THREE.MeshLambertMaterial({color:cols[i],transparent:true,opacity:.85}));b.position.set(x-w/2+.8+i*.55,1.1,z);b.castShadow=true;scene.add(b);}
+  var mi=new THREE.Mesh(new THREE.BoxGeometry(.18,.34,.14),mat(0x222222));mi.position.set(x+w/2-.6,1.14,z);scene.add(mi);}
+labBench(10.5,-14.6,4.2);labBench(16,-14.6,4.2);labBench(10.5,-17,4.2);
+box(.5,1.6,.5,mat(0xbfc7cf),7.2,.8,-17.4);
+[9,11.5,14,16.5].forEach(function(x){box(.4,.4,.4,mat(0x7a5230),x,.2,-12.9);});
 // bangunan lain (tampak luar)
 building('Perpustakaan',-30,12,14,10,6,'#e8f0e0',0x4f7ab0,5,2);
 building('Gedung Kelas',30,10,18,9,6,'#f6e2d0',0xc0573f,6,2);
@@ -176,9 +189,10 @@ var places=[
  {n:'Gerbang',d:'Titik awal tur. Dari sini jalan lurus menuju gedung utama.',x:0,z:38,yaw:0,pitch:-.03},
  {n:'Sepeda',d:'Sepeda di dekat gerbang. Tekan tombol Naik sepeda untuk berkeliling lebih cepat.',x:5.6,z:31.4,yaw:yawTo(5.6,31.4,4,33),pitch:-.1},
  {n:'Gedung Utama',d:'Gedung utama. Pintu di tengah bisa dimasuki.',x:0,z:6,yaw:0,pitch:.04},
- {n:'Aula Gedung Utama',d:'Aula penerima tamu. Pintu kiri menuju ruang kelas, pintu kanan menuju ruang komputer.',x:0,z:-9.5,yaw:0,pitch:0,inside:true},
- {n:'Ruang Kelas',d:'Ruang kelas dengan papan tulis dan meja belajar.',x:-12.2,z:-12,yaw:Math.PI/2,pitch:-.05,inside:true},
- {n:'Ruang Komputer',d:'Ruang komputer dengan layar besar di dinding.',x:12.2,z:-12,yaw:-Math.PI/2,pitch:-.05,inside:true},
+ {n:'Aula',d:'Aula dengan panggung dan deretan kursi. Pintu kiri menuju ruang guru, pintu kanan menuju lab.',x:0,z:-8.2,yaw:0,pitch:.02,inside:true},
+ {n:'Ruang Guru',d:'Ruang guru dengan meja kerja, lemari berkas, dan meja rapat.',x:-8,z:-12,yaw:Math.PI/2,pitch:-.05,inside:true},
+ {n:'Lab Komputer',d:'Lab komputer dengan dua baris komputer dan layar besar di dinding.',x:8,z:-8.9,yaw:-Math.PI/2,pitch:-.05,inside:true,via:[{x:3.5,z:-8.5},{x:8,z:-8.5}]},
+ {n:'Lab IPA',d:'Lab IPA dengan meja praktikum, tabung kimia, dan tabel periodik.',x:8,z:-15.2,yaw:-Math.PI/2,pitch:-.05,inside:true,via:[{x:3.5,z:-15.5},{x:8,z:-15.5}]},
  {n:'Perpustakaan',d:'Tempat membaca dan belajar tenang (tampak luar).',x:-24,z:28,pitch:0,lx:-30,lz:12},
  {n:'Gedung Kelas',d:'Deretan ruang kelas di sisi kanan halaman (tampak luar).',x:22,z:28,pitch:0,lx:30,lz:10},
  {n:'Lapangan Basket',d:'Lapangan yang bisa dimainkan. Ambil bola, hadap ke ring, lalu tembak.',x:-25,z:-25,yaw:yawTo(-25,-25,-25,-30),pitch:-.15}
@@ -189,7 +203,7 @@ var P={x:0,z:38,yaw:0,pitch:-.03};
 var busy=false,tour=false,tourTimer=null,riding=false,hasBall=false,score=0,shot=null;
 var HEADY=1.65;
 function inB(x,z){return x>-20&&x<20&&z>-18&&z<-6;}
-function zoneName(){if(!inB(P.x,P.z))return '';if(P.x<-6)return 'Ruang Kelas';if(P.x>6)return 'Ruang Komputer';return 'Aula Gedung Utama';}
+function zoneName(){if(!inB(P.x,P.z))return '';if(P.x<-6)return 'Ruang Guru';if(P.x>6)return P.z>-12?'Lab Komputer':'Lab IPA';return 'Aula';}
 function applyCam(){cam.position.set(P.x,riding?HEADY+.1:HEADY,P.z);cam.rotation.set(P.pitch,P.yaw,0);}
 applyCam();
 var capEl=document.getElementById('cap');var capT=null;
@@ -199,14 +213,14 @@ var fly=null;
 function flyTo(p,ms,done){busy=true;var s={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch};var dy=p.yaw-s.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;fly={t:0,ms:ms,s:s,e:{x:p.x,z:p.z,dyaw:dy,pitch:p.pitch||0},done:done};}
 function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
 function route(p){var ins=inB(P.x,P.z),st=[];
-  function sideDoor(){if(P.x<-6)st.push({x:-3.5,z:-12});else if(P.x>6)st.push({x:3.5,z:-12});}
+  function sideDoor(){if(P.x<-6)st.push({x:-3.5,z:-12});else if(P.x>6){var dz=P.z>-12?-8.5:-15.5;st.push({x:9,z:dz},{x:3.5,z:dz});}}
   if(ins&&!p.inside){sideDoor();st.push({x:0,z:-12},{x:0,z:-3});}
   else if(!ins&&p.inside){st.push({x:0,z:-3},{x:0,z:-12});}
   else if(ins&&p.inside){sideDoor();st.push({x:0,z:-12});}
   return st;}
 function goPlace(p,cb){
   if(riding&&p.inside)dismount();
-  showCap(p.n,p.d);var st=route(p),fx=P.x,fz=P.z;
+  showCap(p.n,p.d);var st=route(p).concat(p.via||[]),fx=P.x,fz=P.z;
   function next(i){if(i>=st.length){flyTo(p,2000,function(){busy=false;if(cb)cb();});return;}
     var q=st[i];flyTo({x:q.x,z:q.z,yaw:yawTo(fx,fz,q.x,q.z),pitch:0},1000,function(){fx=q.x;fz=q.z;next(i+1);});}
   next(0);}
@@ -274,7 +288,7 @@ function drawMap(){var W=300,sx=W/130,ox=W/2,oz=W*0.5;function X(x){return ox+x*
   mg.clearRect(0,0,W,W);mg.fillStyle='#dff0e0';mg.fillRect(0,0,W,W);
   mg.fillStyle='#d9d2c3';mg.fillRect(X(-4),Z(-10),8*sx,60*sx);mg.fillRect(X(-30),Z(-6),60*sx,6*sx);
   mg.fillStyle='#c96d3a';mg.fillRect(X(-39),Z(-37.5),28*sx,15*sx);
-  mg.fillStyle='#c0573f';mg.fillRect(X(-20),Z(-18),40*sx,12*sx);mg.fillStyle='#f3efe4';mg.fillRect(X(-6),Z(-18),12*sx,12*sx);mg.fillStyle='#d9d2c3';mg.fillRect(X(-2),Z(-6.5),4*sx,1*sx);
+  mg.fillStyle='#f3efe4';mg.fillRect(X(-6),Z(-18),12*sx,12*sx);mg.strokeStyle='#c0573f';mg.lineWidth=3;mg.strokeRect(X(-20),Z(-18),40*sx,12*sx);mg.fillStyle='#d9d2c3';mg.fillRect(X(-2),Z(-6.5),4*sx,1*sx);mg.fillStyle='#e8d3b0';mg.fillRect(X(-20),Z(-18),14*sx,12*sx);mg.fillStyle='#cfe3f0';mg.fillRect(X(6),Z(-12),14*sx,6*sx);mg.fillStyle='#d6ecd2';mg.fillRect(X(6),Z(-18),14*sx,6*sx);
   colliders.forEach(function(c){if(!c.name)return;mg.fillStyle=c.name==='Perpustakaan'?'#4f7ab0':'#c0573f';mg.fillRect(X(c.x-c.hx),Z(c.z-c.hz),c.hx*2*sx,c.hz*2*sx);});
   mg.fillStyle='#e8731a';mg.beginPath();mg.arc(X(ball.position.x),Z(ball.position.z),4,0,7);mg.fill();
   mg.fillStyle='#d22b2b';mg.fillRect(X(bike.position.x)-4,Z(bike.position.z)-4,8,8);
