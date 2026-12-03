@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Contoh Virtual Tour 3D | Hafshah Supriati</title>
+<meta name="description" content="Contoh virtual tour animasi 3D dengan Three.js. Jalan bebas atau ikuti tur otomatis.">
+<style>
+:root{--ink:#0b3a63;--sky:#8fd0f5;--card:rgba(255,255,255,.92);--line:#cfe6f5;--acc:#1f8fd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+.top>*{pointer-events:auto}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;box-shadow:0 4px 14px rgba(11,58,99,.15);min-height:44px;display:inline-flex;align-items:center}
+.btn.on{background:var(--ink);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.menu{position:relative}
+.list{position:absolute;top:50px;left:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;min-width:210px;box-shadow:0 12px 30px rgba(11,58,99,.2);display:none}
+.list.open{display:block}
+.list button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 14px;border-radius:10px;font-size:14px;color:var(--ink);cursor:pointer;min-height:44px}
+.list button:hover,.list button:focus-visible{background:#e6f3fc;outline:none}
+#map{position:fixed;right:10px;top:10px;width:150px;height:150px;border-radius:16px;border:2px solid #fff;box-shadow:0 6px 18px rgba(11,58,99,.25);background:#dff0e0;pointer-events:none}
+#cap{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:min(560px,92vw);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px;text-align:center;box-shadow:0 8px 24px rgba(11,58,99,.2);opacity:0;transition:opacity .4s;pointer-events:none}
+#cap.show{opacity:1}
+#cap b{display:block;font-size:16px}
+#cap span{font-size:13px;color:#3d5f7d}
+#joy{position:fixed;right:22px;bottom:70px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid #fff;box-shadow:0 6px 18px rgba(11,58,99,.25);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--ink);opacity:.85}
+.foot{position:fixed;left:10px;bottom:8px;font-size:12px;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:10px}
+.foot a{color:var(--ink);font-weight:700}
+#hint{position:fixed;left:10px;bottom:40px;font-size:12px;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:10px;max-width:60vw}
+@media (max-width:560px){#map{width:104px;height:104px;top:62px}}
+@media (hover:hover) and (pointer:fine){#joy{display:none}}
+@media (prefers-reduced-motion:reduce){#cap{transition:none}}
+#err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#e6f3fc}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Tur 3D"></canvas>
+<div id="err">Perangkat atau browser ini belum bisa menampilkan 3D (WebGL). Coba buka lewat Chrome atau Safari terbaru.</div>
+<div class="top">
+  <a class="btn" href="../">Kembali ke portofolio</a>
+  <div class="menu">
+    <button class="btn" id="mBtn" type="button" aria-expanded="false" aria-controls="list">Tempat</button>
+    <div class="list" id="list" role="menu"></div>
+  </div>
+  <button class="btn" id="auto" type="button">Mulai tur otomatis</button>
+  <button class="btn" id="mapT" type="button">Denah</button>
+</div>
+<canvas id="map" width="300" height="300" aria-label="Denah"></canvas>
+<div id="cap" role="status" aria-live="polite"><b></b><span></span></div>
+<div id="joy" aria-label="Tombol gerak"><div id="knob"></div></div>
+<div id="hint">Geser layar untuk melihat sekitar. Gunakan tombol bulat atau WASD untuk berjalan. Bangunan di sini rekaan, bukan lokasi nyata.</div>
+<div class="foot">Dikembangkan oleh Web Developer <a href="https://hafshahsupriati.github.io/">Hafshah Supriati</a></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var cv=document.getElementById('c'),renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});}catch(e){document.getElementById('err').style.display='flex';return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fd8f7);
+scene.fog=new THREE.Fog(0xcdeafa,60,170);
+var cam=new THREE.PerspectiveCamera(65,1,.1,300);cam.rotation.order='YXZ';
+scene.add(new THREE.HemisphereLight(0xdff3ff,0x6a9b5a,.85));
+var sun=new THREE.DirectionalLight(0xfff3d6,.9);sun.position.set(40,60,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);var sc=sun.shadow.camera;sc.left=-70;sc.right=70;sc.top=70;sc.bottom=-70;sc.near=1;sc.far=160;
+scene.add(sun);
+
+function mat(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));}
+function box(w,h,d,m,x,y,z,shadow){var o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow!==false;o.receiveShadow=true;scene.add(o);return o;}
+function label(text,w,h,bg,fg,size){var c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);var g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.font='bold '+size+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,c.width/2,c.height/2);var t=new THREE.CanvasTexture(c);return new THREE.MeshLambertMaterial({map:t});}
+function wallTex(base,cols,rows){var c=document.createElement('canvas');c.width=256;c.height=128;var g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,128);g.fillStyle='#7fc4ea';var ww=256/cols,hh=128/rows;for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){g.fillStyle='#8fcff0';g.fillRect(i*ww+ww*.2,j*hh+hh*.22,ww*.6,hh*.5);g.fillStyle='#ffffff55';g.fillRect(i*ww+ww*.2,j*hh+hh*.22,ww*.6,hh*.08);}
+var t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+
+// tanah
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),mat(0x73b565));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+var colliders=[];
+function building(name,x,z,w,d,h,wall,roof,cols,rows,rep){
+  var t=wallTex(wall,cols,rows);t.repeat.set(rep||1,1);
+  var m=new THREE.MeshLambertMaterial({map:t});
+  var b=box(w,h,d,m,x,h/2,z);
+  box(w+1.2,.8,d+1.2,mat(roof),x,h+.4,z);
+  box(w*0.5,.6,d*0.5,mat(0xb04a3a),x,h+1.1,z);
+  box(w+.6,.4,2,mat(0xe8e1d3),x,.2,z+d/2+1,false);
+  colliders.push({x:x,z:z,hx:w/2+1,hz:d/2+1,name:name});
+  return b;
+}
+// jalan
+function path(x,z,w,d){var p=box(w,.06,d,mat(0xcbc2ad),x,.03,z,false);p.castShadow=false;}
+path(0,18,8,56);path(0,-3,60,6);path(-30,2,6,24);path(30,3,6,20);path(-25,-24,6,28);
+
+// bangunan
+building('Gedung Utama',0,-12,40,12,9,'#f4ead4',0xc0573f,10,3,1);
+building('Perpustakaan',-30,12,14,10,6,'#e8f0e0',0x4f7ab0,5,2,1);
+building('Gedung Kelas',30,10,18,9,6,'#f6e2d0',0xc0573f,6,2,1);
+// papan nama
+var sign=new THREE.Mesh(new THREE.PlaneGeometry(10,1.6),label('GEDUNG UTAMA',512,82,'#0b3a63','#ffffff',54));sign.position.set(0,7.4,-5.9);scene.add(sign);
+var ls=new THREE.Mesh(new THREE.PlaneGeometry(6,1),label('PERPUSTAKAAN',512,86,'#2d6a9f','#ffffff',58));ls.position.set(-30,4.6,17.1);scene.add(ls);
+var ks=new THREE.Mesh(new THREE.PlaneGeometry(6,1),label('GEDUNG KELAS',512,86,'#b4532f','#ffffff',58));ks.position.set(30,4.6,14.6);scene.add(ks);
+// pintu
+box(3,3.6,.2,mat(0x6b4a2b),0,1.8,-5.95,false);
+// gerbang
+var gm=mat(0xf1efe8);
+box(2,5,2,gm,-6,2.5,42);box(2,5,2,gm,6,2.5,42);box(14,1.2,2,gm,0,5.2,42);
+var gs=new THREE.Mesh(new THREE.PlaneGeometry(9,1),label('SELAMAT DATANG',512,57,'#f1efe8','#0b3a63',44));gs.position.set(0,5.2,43.05);scene.add(gs);
+box(.4,3,.4,mat(0x555555),-4,1.5,42,false);
+colliders.push({x:-6,z:42,hx:1.3,hz:1.3},{x:6,z:42,hx:1.3,hz:1.3});
+// pagar
+for(var i=-50;i<=50;i+=2){if(Math.abs(i)<8)continue;box(.2,1.5,.2,mat(0x2d6a9f),i,.75,42,false);}
+box(42,.15,.15,mat(0x2d6a9f),-29,1.3,42,false);box(42,.15,.15,mat(0x2d6a9f),29,1.3,42,false);
+// lapangan basket
+var court=box(28,.08,15,mat(0xc96d3a),-25,.05,-30,false);
+function line(w,d,x,z){box(w,.02,d,mat(0xffffff),x,.11,z,false);}
+line(28,.15,-25,-37.5);line(28,.15,-25,-22.5);line(.15,15,-39,-30);line(.15,15,-11,-30);line(.15,15,-25,-30);
+function hoop(x,dir){box(.15,3.4,.15,mat(0x444444),x,1.7,-30);var bd=box(.1,1.2,1.8,mat(0xffffff),x-dir*.4,3.4,-30);var ring=new THREE.Mesh(new THREE.TorusGeometry(.35,.04,8,20),mat(0xe05a1a));ring.rotation.x=Math.PI/2;ring.position.set(x-dir*1.0,3.1,-30);scene.add(ring);}
+hoop(-38.5,-1);hoop(-11.5,1);
+// pohon
+function tree(x,z,s){s=s||1;var tr=box(.5*s,2.2*s,.5*s,mat(0x7a5230),x,1.1*s,z);var l=new THREE.Mesh(new THREE.ConeGeometry(1.8*s,4.2*s,10),mat(0x2f8a3f));l.position.set(x,4*s,z);l.castShadow=true;scene.add(l);var l2=new THREE.Mesh(new THREE.ConeGeometry(1.4*s,3*s,10),mat(0x3da34d));l2.position.set(x,5.8*s,z);l2.castShadow=true;scene.add(l2);colliders.push({x:x,z:z,hx:.7*s,hz:.7*s});}
+var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+[[-12,30],[12,30],[-12,22],[12,22],[-14,6],[14,6],[-48,-10],[48,-10],[-48,20],[48,24],[-45,-45],[45,-40],[0,-40],[10,-38],[-8,-45],[40,-25],[50,0],[-50,5]].forEach(function(p){tree(p[0],p[1],0.9+rnd()*.5);});
+// lampu
+function lamp(x,z){box(.15,3.6,.15,mat(0x444444),x,1.8,z,false);var b=new THREE.Mesh(new THREE.SphereGeometry(.3,12,12),new THREE.MeshBasicMaterial({color:0xfff2b0}));b.position.set(x,3.7,z);scene.add(b);}
+[[-5,36],[5,36],[-5,26],[5,26],[-5,16],[5,16],[-5,6],[5,6]].forEach(function(p){lamp(p[0],p[1]);});
+// tiang bendera
+box(.15,9,.15,mat(0xdddddd),8,4.5,3,false);box(2,1.2,.05,mat(0xd22b2b),9,8.4,3,false);box(2,.6,.05,mat(0xffffff),9,7.8,3,false);
+// bangku
+function bench(x,z){box(2,.12,.6,mat(0x8a5a2b),x,.5,z);box(2,.5,.1,mat(0x8a5a2b),x,.8,z-.3);box(.1,.5,.5,mat(0x444444),x-.8,.25,z,false);box(.1,.5,.5,mat(0x444444),x+.8,.25,z,false);}
+bench(-9,12);bench(9,12);bench(-9,-1);bench(9,-1);
+// awan
+var cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9});var clouds=[];
+for(var i=0;i<9;i++){var g=new THREE.Group();for(var k=0;k<4;k++){var s=new THREE.Mesh(new THREE.SphereGeometry(3+rnd()*2,10,8),cm);s.position.set(k*3.5-5,rnd()*1.5,rnd()*2);s.scale.y=.6;g.add(s);}g.position.set(-90+rnd()*180,40+rnd()*12,-80+rnd()*140);scene.add(g);clouds.push(g);}
+
+// tempat
+var places=[
+ {n:'Gerbang',d:'Titik awal tur. Dari sini jalan lurus menuju gedung utama.',x:0,z:38,yaw:0,pitch:-.03},
+ {n:'Gedung Utama',d:'Gedung utama dengan papan nama dan pintu masuk di tengah.',x:0,z:6,yaw:0,pitch:.04},
+ {n:'Perpustakaan',d:'Tempat membaca dan belajar tenang.',x:-24,z:28,yaw:-.7,pitch:.0,lx:-30,lz:12},
+ {n:'Gedung Kelas',d:'Deretan ruang kelas di sisi kanan halaman.',x:22,z:28,yaw:.7,pitch:.0,lx:30,lz:10},
+ {n:'Lapangan Basket',d:'Lapangan terbuka untuk olahraga dan kegiatan bersama.',x:-25,z:-8,yaw:Math.PI,pitch:-.12}
+];
+// yaw: rotation.y, kamera menghadap -z saat yaw 0
+function yawTo(fx,fz,tx,tz){return Math.atan2(-(tx-fx),-(tz-fz));}
+places.forEach(function(p){if(p.lx!==undefined)p.yaw=yawTo(p.x,p.z,p.lx,p.lz);});
+places[4].yaw=yawTo(-25,-8,-25,-30);
+
+// pemain
+var P={x:0,z:38,yaw:0,pitch:-.03};
+var busy=false,tour=false,tourTimer=null;
+function applyCam(){cam.position.set(P.x,1.65,P.z);cam.rotation.set(P.pitch,P.yaw,0);}
+applyCam();
+var capEl=document.getElementById('cap');
+function showCap(t,d){capEl.querySelector('b').textContent=t;capEl.querySelector('span').textContent=d||'';capEl.classList.add('show');}
+function hideCap(){capEl.classList.remove('show');}
+var fly=null;
+function flyTo(p,ms,done){
+  busy=true;var s={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch};
+  var dy=p.yaw-s.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;
+  fly={t:0,ms:ms,s:s,e:{x:p.x,z:p.z,dyaw:dy,pitch:p.pitch||0},done:done};
+}
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function goPlace(p,cb){showCap(p.n,p.d);flyTo(p,2200,function(){busy=false;if(cb)cb();});}
+
+// input
+var keys={},joy={x:0,y:0};
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(tour)stopTour();});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+var lookId=null,lx=0,ly=0;
+cv.addEventListener('pointerdown',function(e){if(lookId!==null)return;lookId=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);closeList();});
+cv.addEventListener('pointermove',function(e){if(e.pointerId!==lookId)return;if(busy){lx=e.clientX;ly=e.clientY;return;}var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;P.yaw-=dx*.005;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-dy*.005));});
+function endLook(e){if(e.pointerId===lookId)lookId=null;}
+cv.addEventListener('pointerup',endLook);cv.addEventListener('pointercancel',endLook);
+var jEl=document.getElementById('joy'),kEl=document.getElementById('knob'),jId=null;
+function jMove(e){var r=jEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;var dx=e.clientX-cx,dy=e.clientY-cy,m=r.width/2-10,l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l;}kEl.style.transform='translate('+dx+'px,'+dy+'px)';joy.x=dx/m;joy.y=dy/m;}
+jEl.addEventListener('pointerdown',function(e){jId=e.pointerId;jEl.setPointerCapture(e.pointerId);if(tour)stopTour();jMove(e);e.stopPropagation();});
+jEl.addEventListener('pointermove',function(e){if(e.pointerId===jId)jMove(e);});
+function jEnd(e){if(e.pointerId===jId){jId=null;joy.x=joy.y=0;kEl.style.transform='';}}
+jEl.addEventListener('pointerup',jEnd);jEl.addEventListener('pointercancel',jEnd);
+
+// menu
+var list=document.getElementById('list'),mBtn=document.getElementById('mBtn');
+function closeList(){list.classList.remove('open');mBtn.setAttribute('aria-expanded','false');}
+places.forEach(function(p){var b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=p.n==='Gerbang'?'Kembali ke Gerbang':p.n;b.onclick=function(){closeList();stopTour();goPlace(p);};list.appendChild(b);});
+mBtn.onclick=function(){var o=list.classList.toggle('open');mBtn.setAttribute('aria-expanded',o);};
+var autoB=document.getElementById('auto');
+function stopTour(){tour=false;clearTimeout(tourTimer);autoB.classList.remove('on');autoB.textContent='Mulai tur otomatis';}
+function runTour(i){if(!tour)return;if(i>=places.length){showCap('Tur selesai','Silakan jalan bebas, atau pilih tempat dari menu.');stopTour();return;}
+  goPlace(places[i],function(){tourTimer=setTimeout(function(){runTour(i+1);},3200);});}
+autoB.onclick=function(){if(tour){stopTour();return;}tour=true;autoB.classList.add('on');autoB.textContent='Hentikan tur';closeList();fly=null;busy=false;runTour(0);};
+var mapOn=true,mapEl=document.getElementById('map'),mapB=document.getElementById('mapT');
+mapB.onclick=function(){mapOn=!mapOn;mapEl.style.display=mapOn?'block':'none';mapB.classList.toggle('on',mapOn);};mapB.classList.add('on');
+
+// denah
+var mg=mapEl.getContext('2d');
+function drawMap(){var W=300,sx=W/130,ox=W/2,oz=W*0.5;function X(x){return ox+x*sx;}function Z(z){return oz+(z-8)*sx;}
+  mg.clearRect(0,0,W,W);mg.fillStyle='#dff0e0';mg.fillRect(0,0,W,W);
+  mg.fillStyle='#d9d2c3';mg.fillRect(X(-4),Z(-10),8*sx,60*sx);mg.fillRect(X(-30),Z(-6),60*sx,6*sx);
+  mg.fillStyle='#c96d3a';mg.fillRect(X(-39),Z(-37.5),28*sx,15*sx);
+  colliders.forEach(function(c){if(!c.name)return;mg.fillStyle=c.name==='Perpustakaan'?'#4f7ab0':'#c0573f';mg.fillRect(X(c.x-c.hx),Z(c.z-c.hz),c.hx*2*sx,c.hz*2*sx);});
+  mg.fillStyle='#0b3a63';mg.beginPath();var px=X(P.x),pz=Z(P.z);mg.arc(px,pz,7,0,7);mg.fill();
+  mg.strokeStyle='#e5322d';mg.lineWidth=4;mg.beginPath();mg.moveTo(px,pz);mg.lineTo(px-Math.sin(P.yaw)*20,pz-Math.cos(P.yaw)*20);mg.stroke();}
+
+function collide(nx,nz){var r=.6;if(nx<-55)nx=-55;if(nx>55)nx=55;if(nz<-55)nz=-55;if(nz>44)nz=44;
+  for(var i=0;i<colliders.length;i++){var c=colliders[i];if(nx>c.x-c.hx-r&&nx<c.x+c.hx+r&&nz>c.z-c.hz-r&&nz<c.z+c.hz+r){
+    if(!(P.x>c.x-c.hx-r&&P.x<c.x+c.hx+r))nx=P.x;else if(!(P.z>c.z-c.hz-r&&P.z<c.z+c.hz+r))nz=P.z;else{nx=P.x;nz=P.z;}}}
+  return [nx,nz];}
+
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+var last=performance.now();
+function loop(now){requestAnimationFrame(loop);var dt=Math.min(.05,(now-last)/1000);last=now;
+  if(fly){fly.t+=dt*1000;var k=Math.min(1,fly.t/fly.ms),e=ease(k);P.x=fly.s.x+(fly.e.x-fly.s.x)*e;P.z=fly.s.z+(fly.e.z-fly.s.z)*e;P.yaw=fly.s.yaw+fly.e.dyaw*e;P.pitch=fly.s.pitch+(fly.e.pitch-fly.s.pitch)*e;
+    if(k>=1){var d=fly.done;fly=null;if(d)d();}}
+  else if(!busy){var f=0,s=0;if(keys['w']||keys['arrowup'])f+=1;if(keys['s']||keys['arrowdown'])f-=1;if(keys['a']||keys['arrowleft'])s-=1;if(keys['d']||keys['arrowright'])s+=1;
+    f+=-joy.y;s+=joy.x;var l=Math.hypot(f,s);if(l>1){f/=l;s/=l;}
+    if(f||s){hideCapSoon();var sp=(keys['shift']?10:6)*dt;var fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),rx=Math.cos(P.yaw),rz=-Math.sin(P.yaw);
+      var nx=P.x+(fx*f+rx*s)*sp,nz=P.z+(fz*f+rz*s)*sp;var r=collide(nx,nz);P.x=r[0];P.z=r[1];}}
+  clouds.forEach(function(c){c.position.x+=dt*.8;if(c.position.x>100)c.position.x=-100;});
+  applyCam();renderer.render(scene,cam);if(mapOn)drawMap();}
+var hideT=null;function hideCapSoon(){if(tour||!capEl.classList.contains('show'))return;clearTimeout(hideT);hideT=setTimeout(hideCap,1200);}
+showCap('Selamat datang','Pilih Tempat di menu, tekan Mulai tur otomatis, atau jalan sendiri.');setTimeout(function(){if(!tour)hideCap();},4500);
+requestAnimationFrame(loop);
+window.__tur={P:P,goPlace:goPlace,places:places};
+})();
+</script>
+</body>
+</html>
