@@ -31,7 +31,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .foot a{color:var(--ink);font-weight:700}
 #hint{position:fixed;left:10px;bottom:40px;font-size:12px;background:rgba(255,255,255,.85);padding:6px 10px;border-radius:10px;max-width:60vw}
 @media (max-width:560px){#map{width:104px;height:104px;top:62px}}
-@media (hover:hover) and (pointer:fine){#joy{display:none}}
 @media (prefers-reduced-motion:reduce){#cap{transition:none}}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;background:#e6f3fc}
 </style>
@@ -51,7 +50,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="map" width="300" height="300" aria-label="Denah"></canvas>
 <div id="cap" role="status" aria-live="polite"><b></b><span></span></div>
 <div id="joy" aria-label="Tombol gerak"><div id="knob"></div></div>
-<div id="hint">Geser layar untuk melihat sekitar. Gunakan tombol bulat atau WASD untuk berjalan. Bangunan di sini rekaan, bukan lokasi nyata.</div>
+<div id="hint">Geser layar (atau tahan klik mouse lalu geser) untuk melihat sekitar. Tahan dan geser tombol bulat di kanan bawah untuk berjalan. Di laptop bisa juga pakai tombol keyboard W A S D. Bangunan di sini rekaan, bukan lokasi nyata.</div>
 <div class="foot">Dikembangkan oleh Web Developer <a href="https://hafshahsupriati.github.io/">Hafshah Supriati</a></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
