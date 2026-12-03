@@ -106,14 +106,27 @@ plane(5.2,.9,label('GEDUNG UTAMA',512,88,'#0b3a63','#ffffff',54),0,4.35,-5.77);
 plane(3.4,.7,label('RUANG GURU',512,105,'#2d6a9f','#ffffff',60),-5.8,4.3,-12,Math.PI/2);
 plane(3.4,.7,label('LAB KOMPUTER',512,105,'#b4532f','#ffffff',56),5.8,4.3,-8.5,-Math.PI/2);
 plane(3.4,.7,label('LAB IPA',512,105,'#2e8b3e','#ffffff',60),5.8,4.3,-15.5,-Math.PI/2);
-// aula (tengah): panggung, kursi, karpet
-box(3,.03,10.5,mat(0xb23a48),0,.07,-12.2,false);
-box(9,.5,2.2,mat(0x8a5a2b),0,.3,-16.9);plane(6.5,1.1,label('AULA',512,87,'#f1efe8','#0b3a63',64),0,3.6,-17.78);
-box(1.4,1,.6,mat(0x6b4a2b),0,1.05,-16.4);
-function chair(x,z,c){box(.5,.06,.5,mat(c),x,.45,z);box(.5,.45,.06,mat(c),x,.72,z+.25);box(.06,.45,.06,mat(0x555555),x,.22,z,false);}
-[-4.3,-3,3,4.3].forEach(function(x){[-8.6,-9.9,-11.2,-12.5,-13.8].forEach(function(z){chair(x,z,0x2d6a9f);});});
+// aula (tengah): karpet merah penuh, panggung merah, bunga hias, dua LCD
+var red=mat(0xb01f33),dred=mat(0x8f1d2c);
+box(11.9,.04,11.9,red,0,.07,-12,false);
+box(9.6,.55,2.6,dred,0,.32,-16.6);box(9.6,.04,2.6,mat(0xc8283e),0,.62,-16.6,false);
+box(9.6,2.6,.15,mat(0x7a1624),0,1.9,-17.85,false);box(1.6,.5,1,dred,0,.27,-14.9);
+plane(6.5,1.1,label('AULA',512,87,'#f1efe8','#0b3a63',64),0,3.9,-17.76);
+box(1.4,1,.6,mat(0x6b4a2b),0,1.2,-16.6);
 function plant(x,z){box(.6,.5,.6,mat(0x8a5a2b),x,.25,z);var l=new THREE.Mesh(new THREE.SphereGeometry(.6,10,8),mat(0x2f8a3f));l.position.set(x,1.1,z);l.castShadow=true;scene.add(l);}
-plant(-5,-7);plant(5,-7);
+plant(-5.2,-7);plant(5.2,-7);
+var FC=[0xff6fa5,0xffffff,0xffd23f,0xff8a3d,0xc77dff,0xff4d6d];
+function flower(x,z,sc){sc=sc||1;var pot=new THREE.Mesh(new THREE.CylinderGeometry(.22*sc,.17*sc,.4*sc,12),mat(0xcaa56a));pot.position.set(x,.2*sc,z);pot.castShadow=true;scene.add(pot);
+  var lf=new THREE.Mesh(new THREE.SphereGeometry(.2*sc,10,8),mat(0x2f8a3f));lf.position.set(x,.5*sc,z);scene.add(lf);
+  for(var i=0;i<6;i++){var f=new THREE.Mesh(new THREE.SphereGeometry(.15*sc,8,6),new THREE.MeshLambertMaterial({color:FC[((Math.floor(x*7+z*3)+i)%FC.length+FC.length)%FC.length]}));var an=i*1.05;f.position.set(x+Math.cos(an)*.2*sc,.72*sc+Math.sin(an*1.7)*.12,z+Math.sin(an)*.2*sc);scene.add(f);}}
+for(var fx=-4.4;fx<=4.5;fx+=.9){flower(fx,-15.1,1);}
+for(var fx=-4.2;fx<=4.3;fx+=1.2){flower(fx,-14.3,.85);}
+flower(-5.2,-16.2,1.5);flower(5.2,-16.2,1.5);flower(-5.2,-13.8,1.3);flower(5.2,-13.8,1.3);
+// LCD kiri dan kanan
+function lcd(x){box(.12,1.6,.12,mat(0x333333),x,.8,-15.2);box(.9,.06,.5,mat(0x333333),x,.04,-15.2,false);
+  box(2.6,1.5,.12,mat(0x111111),x,2.2,-15.2);var sc3=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.3),new THREE.MeshBasicMaterial({color:0x6ec6ff}));sc3.position.set(x,2.2,-15.13);scene.add(sc3);
+  plane(1.8,.45,label('SELAMAT DATANG',512,128,'#6ec6ff','#0b3a63',44),x,2.2,-15.12);}
+lcd(-5.1);lcd(5.1);
 // ruang guru (kiri)
 plane(6,2,label('JADWAL PELAJARAN',512,170,'#f7f7f2','#5b6b7a',40),-19.75,2.6,-14.5,Math.PI/2);
 function tdesk(x,z,ry){var g=new THREE.Group();var t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.07,.8),mat(0xd9b27a));t.position.y=.75;g.add(t);[-.7,.7].forEach(function(dx){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,.75,.7),mat(0x777777));l.position.set(dx,.37,0);g.add(l);});
@@ -139,8 +152,44 @@ labBench(10.5,-14.6,4.2);labBench(16,-14.6,4.2);labBench(10.5,-17,4.2);
 box(.5,1.6,.5,mat(0xbfc7cf),7.2,.8,-17.4);
 [9,11.5,14,16.5].forEach(function(x){box(.4,.4,.4,mat(0x7a5230),x,.2,-12.9);});
 // bangunan lain (tampak luar)
-building('Perpustakaan',-30,12,14,10,6,'#e8f0e0',0x4f7ab0,5,2);
-building('Gedung Kelas',30,10,18,9,6,'#f6e2d0',0xc0573f,6,2);
+var H6=6;
+function wallH(x1,z1,x2,z2,m,thk){var cx=(x1+x2)/2,cz=(z1+z2)/2,w=Math.abs(x2-x1)||thk,d=Math.abs(z2-z1)||thk;box(w,H6,d,m,cx,H6/2,cz);solid(cx,cz,w/2,d/2);}
+function lintel(x,z,w,d,m){box(w,H6-3.2,d,m,x,3.2+(H6-3.2)/2,z,false);}
+function shell(x1,x2,z1,z2,wallc,roofc,gaps){ // dinding depan (z2) berlubang pintu
+  var wmm=mat(wallc),w=x2-x1,d=z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2,cur=x1;
+  gaps.forEach(function(g){wallH(cur,z2,g-1.5,z2,wmm,.4);lintel(g,z2,3,.4,wmm);cur=g+1.5;});wallH(cur,z2,x2,z2,wmm,.4);
+  wallH(x1,z1,x2,z1,wmm,.4);wallH(x1,z1,x1,z2,wmm,.4);wallH(x2,z1,x2,z2,wmm,.4);
+  box(w+1.2,.8,d+1.2,mat(roofc),cx,H6+.4,cz);box(w*.5,.6,d*.5,mat(0xb04a3a),cx,H6+1.1,cz);
+  var fl=box(w-.4,.05,d-.4,mat(0xe9e2d0),cx,.04,cz,false);fl.castShadow=false;
+  var cl=new THREE.Mesh(new THREE.PlaneGeometry(w-.4,d-.4),new THREE.MeshLambertMaterial({color:0xf8f6f0,side:THREE.DoubleSide}));cl.rotation.x=Math.PI/2;cl.position.set(cx,H6-.01,cz);scene.add(cl);
+  box(w+.6,.4,2,mat(0xe8e1d3),cx,.2,z2+1.2,false);
+  var l=new THREE.PointLight(0xfff0d8,1.0,22);l.position.set(cx,4.6,cz);scene.add(l);}
+// ---- Perpustakaan: x -37..-23, z 7..17 ----
+shell(-37,-23,7,17,0xe8f0e0,0x4f7ab0,[-30]);
+[-34.5,-25.5].forEach(function(x){box(2,1.4,.6,gl,x,3.3,17,false);});[-34.5,-30,-25.5].forEach(function(x){box(2,1.4,.6,gl,x,3.3,7,false);});
+function shelf(x,z,w,d,ry){var g=new THREE.Group();var f=new THREE.Mesh(new THREE.BoxGeometry(w,2.6,d),mat(0x8a5a2b));f.position.y=1.3;g.add(f);
+  var BC=[0xd9534f,0x4f7ab0,0xf0ad4e,0x5cb85c,0x8e5ea2,0xffffff];
+  for(var r=0;r<4;r++){for(var i=0;i<Math.floor(w/.22);i++){var b=new THREE.Mesh(new THREE.BoxGeometry(.16,.4,.05),new THREE.MeshLambertMaterial({color:BC[(i*3+r*5)%BC.length]}));b.position.set(-w/2+.2+i*.22,.4+r*.6,d/2+.01);g.add(b);}}
+  g.position.set(x,0,z);g.rotation.y=ry||0;g.traverse(function(o){o.castShadow=true;});scene.add(g);}
+shelf(-30,7.5,11,.5,0);shelf(-36.6,12,7,.5,Math.PI/2);shelf(-23.4,12,7,.5,-Math.PI/2);
+plane(6,1,label('PERPUSTAKAAN',512,86,'#2d6a9f','#ffffff',58),-30,4.4,7.74);
+function rtable(x,z){box(2.2,.07,1.1,mat(0xd9b27a),x,.75,z);[-.9,.9].forEach(function(dx){box(.07,.75,.9,mat(0x777777),x+dx,.37,z,false);});
+  [-.6,.6].forEach(function(dx){[-.85,.85].forEach(function(dz){box(.45,.06,.45,mat(0x2d6a9f),x+dx,.45,z+dz);box(.45,.4,.06,mat(0x2d6a9f),x+dx,.7,z+dz+(dz>0?.22:-.22));});});}
+rtable(-32.5,11);rtable(-27.5,11);rtable(-32.5,14);rtable(-27.5,14);
+box(2.4,1,.8,mat(0x6b4a2b),-24.2,.5,15.2);plane(1.8,.4,label('PINJAM BUKU',512,115,'#fff7e0','#5b6b7a',56),-24.2,1.25,14.78,0);
+// ---- Gedung Kelas: x 21..39, z 5.5..14.5, dua ruang ----
+shell(21,39,5.5,14.5,0xf6e2d0,0xc0573f,[25.5,34.5]);
+wallH(30,5.5,30,14.5,mat(0xf3efe4),.3);
+[22.5,30,37.5].forEach(function(x){box(2,1.4,.6,gl,x,3.3,14.5,false);});[21,39].forEach(function(x){box(.6,1.4,2,gl,x,3.3,10,false);});
+function sdesk(x,z){var g=new THREE.Group();var t=new THREE.Mesh(new THREE.BoxGeometry(1.2,.07,.6),mat(0xd9b27a));t.position.y=.75;g.add(t);[-.5,.5].forEach(function(dx){[-.25,.25].forEach(function(dz){var l=new THREE.Mesh(new THREE.BoxGeometry(.06,.75,.06),mat(0x555555));l.position.set(dx,.37,dz);g.add(l);});});
+  var st=new THREE.Mesh(new THREE.BoxGeometry(.45,.06,.45),mat(0x2d6a9f));st.position.set(0,.46,.7);g.add(st);var bk=new THREE.Mesh(new THREE.BoxGeometry(.45,.4,.06),mat(0x2d6a9f));bk.position.set(0,.7,.92);g.add(bk);
+  g.position.set(x,0,z);g.traverse(function(o){o.castShadow=true;});scene.add(g);}
+[25.5,34.5].forEach(function(cx,i){
+  plane(5,1.8,label('PAPAN TULIS',512,184,'#f7f7f2','#5b6b7a',46),cx,2.6,5.76,0);box(5.2,.1,.15,mat(0x6b4a2b),cx,1.7,5.72,false);
+  plane(3,.6,label(i?'KELAS B':'KELAS A',512,102,'#b4532f','#ffffff',60),cx,4.5,14.28,Math.PI);
+  box(1.8,.08,.8,mat(0xd9b27a),cx,.75,7.2);box(.06,.75,.7,mat(0x777777),cx-.8,.37,7.2,false);box(.06,.75,.7,mat(0x777777),cx+.8,.37,7.2,false);
+  [-2.6,0,2.6].forEach(function(dx){[9.3,11,12.7].forEach(function(z){sdesk(cx+dx,z);});});});
+
 plane(6,1,label('PERPUSTAKAAN',512,86,'#2d6a9f','#ffffff',58),-30,4.6,17.1);plane(6,1,label('GEDUNG KELAS',512,86,'#b4532f','#ffffff',58),30,4.6,14.6);
 
 // gerbang
@@ -193,17 +242,21 @@ var places=[
  {n:'Ruang Guru',d:'Ruang guru dengan meja kerja, lemari berkas, dan meja rapat.',x:-8,z:-12,yaw:Math.PI/2,pitch:-.05,inside:true},
  {n:'Lab Komputer',d:'Lab komputer dengan dua baris komputer dan layar besar di dinding.',x:8,z:-8.9,yaw:-Math.PI/2,pitch:-.05,inside:true,via:[{x:3.5,z:-8.5},{x:8,z:-8.5}]},
  {n:'Lab IPA',d:'Lab IPA dengan meja praktikum, tabung kimia, dan tabel periodik.',x:8,z:-15.2,yaw:-Math.PI/2,pitch:-.05,inside:true,via:[{x:3.5,z:-15.5},{x:8,z:-15.5}]},
- {n:'Perpustakaan',d:'Tempat membaca dan belajar tenang (tampak luar).',x:-24,z:28,pitch:0,lx:-30,lz:12},
- {n:'Gedung Kelas',d:'Deretan ruang kelas di sisi kanan halaman (tampak luar).',x:22,z:28,pitch:0,lx:30,lz:10},
+ {n:'Perpustakaan',d:'Perpustakaan, tampak luar. Pintunya bisa dimasuki.',x:-24,z:28,pitch:0,lx:-30,lz:12},
+ {n:'Dalam Perpustakaan',d:'Rak buku di sepanjang dinding, meja baca, dan meja peminjaman.',x:-30,z:14,yaw:0,pitch:0,b:'P'},
+ {n:'Gedung Kelas',d:'Gedung dengan dua ruang kelas. Masing masing punya pintu sendiri.',x:22,z:28,pitch:0,lx:30,lz:10},
+ {n:'Kelas A',d:'Ruang kelas A dengan papan tulis dan meja belajar.',x:25.5,z:13.2,yaw:0,pitch:0,b:'KA'},
+ {n:'Kelas B',d:'Ruang kelas B dengan papan tulis dan meja belajar.',x:34.5,z:13.2,yaw:0,pitch:0,b:'KB'},
  {n:'Lapangan Basket',d:'Lapangan yang bisa dimainkan. Ambil bola, hadap ring sampai panah hijau, lalu lempar.',x:-25,z:-25,yaw:yawTo(-25,-25,-25,-30),pitch:-.15}
 ];
-places.forEach(function(p){if(p.lx!==undefined)p.yaw=yawTo(p.x,p.z,p.lx,p.lz);});
+places.forEach(function(p){if(p.inside&&!p.b)p.b='U';if(p.lx!==undefined)p.yaw=yawTo(p.x,p.z,p.lx,p.lz);});
 
 var P={x:0,z:38,yaw:0,pitch:-.03};
 var busy=false,tour=false,tourTimer=null,riding=false,hasBall=false,score=0,shot=null;
 var HEADY=1.65;
 function inB(x,z){return x>-20&&x<20&&z>-18&&z<-6;}
-function zoneName(){if(!inB(P.x,P.z))return '';if(P.x<-6)return 'Ruang Guru';if(P.x>6)return P.z>-12?'Lab Komputer':'Lab IPA';return 'Aula';}
+function bid(x,z){if(inB(x,z))return 'U';if(x>-37&&x<-23&&z>7&&z<17)return 'P';if(x>21&&x<30&&z>5.5&&z<14.5)return 'KA';if(x>=30&&x<39&&z>5.5&&z<14.5)return 'KB';return '';}
+function zoneName(){var b=bid(P.x,P.z);if(!b)return '';if(b==='P')return 'Perpustakaan';if(b==='KA')return 'Kelas A';if(b==='KB')return 'Kelas B';if(P.x<-6)return 'Ruang Guru';if(P.x>6)return P.z>-12?'Lab Komputer':'Lab IPA';return 'Aula';}
 function applyCam(){cam.position.set(P.x,riding?HEADY+.1:HEADY,P.z);cam.rotation.set(P.pitch,P.yaw,0);}
 applyCam();
 var capEl=document.getElementById('cap');var capT=null;
@@ -212,11 +265,13 @@ function hideCap(){capEl.classList.remove('show');}
 var fly=null;
 function flyTo(p,ms,done){busy=true;var s={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch};var dy=p.yaw-s.yaw;while(dy>Math.PI)dy-=2*Math.PI;while(dy<-Math.PI)dy+=2*Math.PI;fly={t:0,ms:ms,s:s,e:{x:p.x,z:p.z,dyaw:dy,pitch:p.pitch||0},done:done};}
 function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
-function route(p){var ins=inB(P.x,P.z),st=[];
+var EX={P:[{x:-30,z:15},{x:-30,z:19.5}],KA:[{x:25.5,z:13},{x:25.5,z:19.5}],KB:[{x:34.5,z:13},{x:34.5,z:19.5}]};
+var EN={P:[{x:-30,z:19.5},{x:-30,z:13.5}],KA:[{x:25.5,z:19.5},{x:25.5,z:13}],KB:[{x:34.5,z:19.5},{x:34.5,z:13}]};
+function route(p){var cur=bid(P.x,P.z),dst=p.b||'',st=[];
   function sideDoor(){if(P.x<-6)st.push({x:-3.5,z:-12});else if(P.x>6){var dz=P.z>-12?-8.5:-15.5;st.push({x:9,z:dz},{x:3.5,z:dz});}}
-  if(ins&&!p.inside){sideDoor();st.push({x:0,z:-12},{x:0,z:-3});}
-  else if(!ins&&p.inside){st.push({x:0,z:-3},{x:0,z:-12});}
-  else if(ins&&p.inside){sideDoor();st.push({x:0,z:-12});}
+  if(cur===dst){if(cur==='U'){sideDoor();st.push({x:0,z:-12});}return st;}
+  if(cur==='U'){sideDoor();st.push({x:0,z:-12},{x:0,z:-3});}else if(cur){st=st.concat(EX[cur]);}
+  if(dst==='U'){st.push({x:0,z:-3},{x:0,z:-12});}else if(dst){st.push({x:0,z:21});st=st.concat(EN[dst]);}
   return st;}
 function goPlace(p,cb){
   if(riding&&p.inside)dismount();
@@ -308,14 +363,15 @@ function drawMap(){var W=300,sx=W/130,ox=W/2,oz=W*0.5;function X(x){return ox+x*
   mg.fillStyle='#c96d3a';mg.fillRect(X(-39),Z(-37.5),28*sx,15*sx);
   mg.fillStyle='#f3efe4';mg.fillRect(X(-6),Z(-18),12*sx,12*sx);mg.strokeStyle='#c0573f';mg.lineWidth=3;mg.strokeRect(X(-20),Z(-18),40*sx,12*sx);mg.fillStyle='#d9d2c3';mg.fillRect(X(-2),Z(-6.5),4*sx,1*sx);mg.fillStyle='#e8d3b0';mg.fillRect(X(-20),Z(-18),14*sx,12*sx);mg.fillStyle='#cfe3f0';mg.fillRect(X(6),Z(-12),14*sx,6*sx);mg.fillStyle='#d6ecd2';mg.fillRect(X(6),Z(-18),14*sx,6*sx);
   colliders.forEach(function(c){if(!c.name)return;mg.fillStyle=c.name==='Perpustakaan'?'#4f7ab0':'#c0573f';mg.fillRect(X(c.x-c.hx),Z(c.z-c.hz),c.hx*2*sx,c.hz*2*sx);});
+  mg.fillStyle='#4f7ab0';mg.fillRect(X(-37),Z(7),14*sx,10*sx);mg.fillStyle='#c0573f';mg.fillRect(X(21),Z(5.5),18*sx,9*sx);mg.strokeStyle='#fff';mg.lineWidth=2;mg.beginPath();mg.moveTo(X(30),Z(5.5));mg.lineTo(X(30),Z(14.5));mg.stroke();
   mg.fillStyle='#e8731a';mg.beginPath();mg.arc(X(ball.position.x),Z(ball.position.z),4,0,7);mg.fill();
   mg.fillStyle='#d22b2b';mg.fillRect(X(bike.position.x)-4,Z(bike.position.z)-4,8,8);
   mg.fillStyle='#0b3a63';mg.beginPath();var px=X(P.x),pz=Z(P.z);mg.arc(px,pz,7,0,7);mg.fill();
   mg.strokeStyle='#e5322d';mg.lineWidth=4;mg.beginPath();mg.moveTo(px,pz);mg.lineTo(px-Math.sin(P.yaw)*20,pz-Math.cos(P.yaw)*20);mg.stroke();}
 
-var BIG={x:0,z:-12,hx:21,hz:7.2};
+var BIG={x:0,z:-12,hx:21,hz:7.2},BIGS=[BIG,{x:-30,z:12,hx:8,hz:5.6},{x:30,z:10,hx:10,hz:5}];
 function collide(nx,nz){var r=.6;if(nx<-55)nx=-55;if(nx>55)nx=55;if(nz<-55)nz=-55;if(nz>44)nz=44;
-  var all=riding?colliders.concat([BIG]):colliders;
+  var all=riding?colliders.concat(BIGS):colliders;
   for(var i=0;i<all.length;i++){var c=all[i];if(nx>c.x-c.hx-r&&nx<c.x+c.hx+r&&nz>c.z-c.hz-r&&nz<c.z+c.hz+r){
     if(!(P.x>c.x-c.hx-r&&P.x<c.x+c.hx+r))nx=P.x;else if(!(P.z>c.z-c.hz-r&&P.z<c.z+c.hz+r))nz=P.z;else{nx=P.x;nz=P.z;}}}
   return [nx,nz];}
